@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Quiz App</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#fce8f0;
+  --bg2:#f9d6e6;
+  --surface:rgba(255,255,255,0.28);
+  --surface-hover:rgba(255,255,255,0.42);
+  --glass-top:rgba(255,255,255,0.55);
+  --glass-bot:rgba(255,200,220,0.18);
+  --border-glass:rgba(255,255,255,0.6);
+  --border-outer:rgba(200,80,130,0.22);
+  --text:#3a0a20;
+  --text2:#b04878;
+  --accent:#c94070;
+  --accent2:#e8709a;
+  --radius:12px;
+  --radius-btn:10px;
+  --ok-bg:#e8faf3;--ok-text:#085041;--ok-b:#1D9E75;
+  --err-bg:#fff0f0;--err-text:#7a1f1f;--err-b:#E24B4A;
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#220d18;--bg2:#2e1020;
+    --surface:rgba(255,255,255,0.07);
+    --surface-hover:rgba(255,255,255,0.13);
+    --glass-top:rgba(255,255,255,0.12);
+    --glass-bot:rgba(180,50,100,0.08);
+    --border-glass:rgba(255,255,255,0.18);
+    --border-outer:rgba(220,120,160,0.2);
+    --text:#fde8f0;--text2:#e890b8;
+    --accent:#e8789f;--accent2:#f4a8c4;
+    --ok-bg:#04342C;--ok-text:#9FE1CB;--ok-b:#1D9E75;
+    --err-bg:#2a0e0e;--err-text:#F0958B;--err-b:#E24B4A;
+  }
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:2rem 1rem;
+}
+
+.quiz-wrap{
+    width:100%;
+    max-width:600px
+}
+.screen{
+    animation:up .3s ease
+}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+h1{
+    font-size:22px;
+    font-weight:600;
+    color:var(--accent);
+    margin-bottom:6px}
+
+.sub{
+    font-size:14px;
+    color:var(--text2);
+    margin-bottom:1.5rem;
+    line-height:1.6
+}
+
+.btn-p{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:11px 22px;
+  font-size:14px;
+  font-weight:600;
+  color:#fff;
+  background-color:var(--accent);
+  border-radius:var(--radius-btn);
+  border:1px solid rgba(255,255,255,0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.45),
+    inset 0 -1px 0 rgba(0,0,0,0.12),
+    0 4px 14px rgba(180,40,90,0.35),
+    0 1px 3px rgba(0,0,0,0.15);
+  cursor:pointer;
+  transition:transform .12s,box-shadow .12s;
+  position:relative;overflow:hidden;
+}
+.btn-p::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:52%;
+  background:rgba(255,255,255,0.22);
+  border-radius:var(--radius-btn) var(--radius-btn) 40% 40%;
+  pointer-events:none;
+}
+
+.btn-p:hover{
+    transform:translateY(-2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),inset 0 -1px 0 rgba(0,0,0,0.12),0 7px 20px rgba(180,40,90,0.4),0 2px 6px rgba(0,0,0,0.15)
+}
+
+.btn-p:active{
+    transform:translateY(0);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,0.18),0 2px 6px rgba(180,40,90,0.2)
+}
+.btn-p:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+    transform:none
+}
+
+.btn-s{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:11px 22px;
+  font-size:14px;
+  font-weight:500;
+  color:var(--accent);
+  background:var(--surface);
+  border-radius:var(--radius-btn);
+  border:1px solid var(--border-glass);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    inset 0 -1px 0 rgba(180,60,110,0.08),
+    0 3px 10px rgba(180,60,110,0.12);
+  cursor:pointer;
+  transition:transform .12s,background .12s;
+  position:relative;
+  overflow:hidden;
+}
+
+.btn-s::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:50%;
+  background:rgba(255,255,255,0.28);
+  border-radius:var(--radius-btn) var(--radius-btn) 40% 40%;
+  pointer-events:none;
+}
+
+.btn-s:hover{
+    background:var(--surface-hover);
+    transform:translateY(-2px)
+}
+
+.btn-s:active{transform:translateY(0)}
+
+.glass{
+  background:var(--surface);
+  border:1px solid var(--border-glass);
+  border-radius:var(--radius);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 4px 16px rgba(180,60,110,0.1);
+}
+
+.meta-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:1.5rem
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  font-weight:500;
+  padding:5px 12px;
+  border-radius:20px;
+  color:var(--accent);
+  background:var(--surface);
+  border:1px solid var(--border-glass);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5);
+}
+
+.badge i{font-size:13px}
+
+.upload-zone{
+  border:1.5px dashed rgba(200,80,130,0.4);
+  border-radius:var(--radius);
+  padding:2.5rem 1.5rem;
+  text-align:center;
+  cursor:pointer;
+  background:var(--surface);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5);
+  transition:background .2s,border-color .2s;
+  margin-bottom:1.25rem;
+  position:relative;
+}
+
+.upload-zone:hover,.upload-zone.drag-over{
+    background:var(--surface-hover);
+    border-color:var(--accent)
+}
+.upload-zone input[type=file]{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    cursor:pointer;
+    width:100%;
+    height:100%
+}
+.upload-icon{
+    font-size:36px;
+    color:var(--accent);
+    margin-bottom:10px
+}
+
+.upload-title{
+    font-size:14px;
+    font-weight:600;
+    color:var(--accent);
+    margin-bottom:4px
+}
+
+.upload-hint{
+    font-size:12px;
+    color:var(--text2);
+    line-height:1.5
+}
+
+.file-ok{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 14px;
+    background:var(--ok-bg);
+    color:var(--ok-text);
+    border:0.5px solid var(--ok-b);
+    border-radius:10px;
+    font-size:13px;
+    margin-bottom:1.25rem
+}
+.file-ok i{
+    font-size:16px;
+    flex-shrink:0
+}
+.err{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;padding:10px 14px;
+    background:var(--err-bg);
+    color:var(--err-text);
+    border:0.5px solid var(--err-b);
+    border-radius:10px;
+    font-size:13px;
+    margin-bottom:1.25rem
+}
+.err i{
+    font-size:16px;
+    flex-shrink:0;
+    margin-top:1px
+}
+
+.fmt-section{
+    margin-bottom:1.5rem
+}
+.fmt-title{
+    font-size:11px;
+    font-weight:600;
+    color:var(--text2);
+    margin-bottom:8px;
+    text-transform:uppercase;
+    letter-spacing:.07em
+}
+.fmt-tabs{
+    display:flex;
+    gap:6px;
+    margin-bottom:10px
+}
+.tab-btn{
+  padding:5px 14px;
+  font-size:12px;
+  font-weight:500;
+  border-radius:20px;
+  cursor:pointer;
+  transition:all .15s;
+  background:var(--surface);
+  color:var(--text2);
+  border:1px solid var(--border-glass);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.tab-btn.active{
+  background:var(--accent);
+  color:#fff;
+  border-color:rgba(255,255,255,0.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),inset 0 -1px 0 rgba(0,0,0,0.1),0 3px 8px rgba(180,40,90,0.3);
+}
+.code{
+    background:rgba(0,0,0,0.06);
+    border:0.5px solid var(--border-outer);
+    border-radius:8px;
+    padding:12px 14px;
+    font-family:'SF Mono','Fira Code',monospace;
+    font-size:11px;
+    line-height:1.7;
+    color:var(--text2);
+    white-space:pre;
+    overflow-x:auto}
+@media(prefers-color-scheme:dark){
+    .code{
+        background:rgba(0,0,0,0.25)
+    }}
+
+.prog-wrap{
+    height:4px;
+    background:rgba(200,80,130,0.2);
+    border-radius:2px;
+    margin-bottom:1.5rem
+}
+.prog-fill{
+    height:100%;
+    background:var(--accent);
+    border-radius:2px;
+    box-shadow:0 0 6px rgba(200,80,130,0.5);
+    transition:width .4s ease
+}
+
+.q-hdr{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:1.2rem
+}
+.q-num{
+    font-size:12px;
+    font-weight:500;
+    color:var(--text2)
+}
+.timer{
+    font-size:13px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    color:var(--accent)
+}
+.timer.urgent{
+    color:#E24B4A
+}
+.q-text{
+    font-size:16px;
+    font-weight:500;
+    line-height:1.55;
+    margin-bottom:1.25rem
+}
+
+.opts{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    margin-bottom:1.25rem
+}
+.opt{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:13px 15px;
+  width:100%;
+  text-align:left;
+  font-size:14px;
+  color:var(--text);
+  background:var(--surface);
+  border:1px solid var(--border-glass);
+  border-radius:var(--radius);
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 2px 8px rgba(180,60,110,0.08);
+  transition:transform .1s,background .12s,border-color .12s;
+  position:relative;overflow:hidden;
+}
+.opt::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:45%;
+  background:rgba(255,255,255,0.18);
+  pointer-events:none;
+}
+.opt:hover:not(:disabled){
+    background:var(--surface-hover);
+    border-color:rgba(255,255,255,0.75);
+    transform:translateX(3px)
+}
+.opt.selected{
+    background:var(--surface-hover);
+    border-color:var(--accent2)
+}
+.opt.correct{
+    background:var(--ok-bg);
+    border-color:var(--ok-b);
+    color:var(--ok-text)
+}
+.opt.wrong{
+    background:var(--err-bg);
+    border-color:var(--err-b);
+    color:var(--err-text)
+}
+.opt:disabled{
+    cursor:default;
+    transform:none
+}
+
+.opt-letter{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:700;
+  background:rgba(255,255,255,0.5);
+  border:1px solid rgba(255,255,255,0.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);
+  color:var(--accent);
+}
+.correct .opt-letter{
+    background:var(--ok-b);
+    border-color:var(--ok-b);
+    color:#fff;
+    box-shadow:none
+}
+.wrong   .opt-letter{
+    background:var(--err-b);
+    border-color:var(--err-b);
+    color:#fff;
+    box-shadow:none
+}
+
+.expl {
+    padding: 14px 16px;
+    margin-bottom: 1.25rem;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.expl:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.q-foot{
+    display:flex;
+    justify-content:flex-end
+}
+
+.score-card{
+    padding:1.75rem;
+    margin-bottom:1.25rem
+}
+.score-big{
+    font-size:52px;
+    font-weight:700;
+    line-height:1;
+    color:var(--accent)
+}
+.score-lbl{
+    font-size:13px;
+    color:var(--text2);
+    margin-top:4px;
+    margin-bottom:1.25rem
+}
+.score-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px
+}
+.stat{
+    background:rgba(255,255,255,0.22);
+    border:1px solid var(--border-glass);
+    border-radius:8px;
+    padding:12px 14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.5)
+}
+.stat-val{
+    font-size:22px;
+    font-weight:600;
+    color:var(--accent)
+}
+.stat-key{
+    font-size:11px;
+    color:var(--text2);
+    margin-top:2px
+}
+
+.result-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    font-weight:600;
+    padding:7px 16px;
+    border-radius:20px;
+    margin-bottom:1.25rem
+}
+.result-tag.pass{
+    background:var(--ok-bg);
+    color:var(--ok-text);
+    border:0.5px solid var(--ok-b)
+}
+.result-tag.fail{
+    background:var(--err-bg);
+    color:var(--err-text);
+    border:0.5px solid var(--err-b)
+}
+
+.review-list{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    margin-bottom:1.5rem
+}
+.review-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:13px
+}
+.review-item.ok{
+    background:var(--ok-bg);
+    color:var(--ok-text);
+    border:0.5px solid var(--ok-b)
+}
+.review-item.no{
+    background:var(--err-bg);
+    color:var(--err-text);
+    border:0.5px solid var(--err-b)
+}
+.review-item i{
+    flex-shrink:0;
+    font-size:16px;
+    margin-top:1px
+}
+.review-q{
+    flex:1
+}
+.review-ans{
+    font-size:12px;
+    opacity:.8;
+    margin-top:2px
+}
+
+.btn-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap
+}
+.intro-card{
+    padding:1.5rem;
+    margin-bottom:1.5rem
+}
+</style>
+</head>
+<body>
+<div class="quiz-wrap" id="root"></div>
+<script>
+const TIME_LIMIT=30,PASSING=60,LETTERS=['A','B','C','D'];
+let QUESTIONS=[],quizTitle='Quiz',quizDesc='';
+let state={screen:'upload',qIndex:0,selected:null,revealed:false,answers:[],timerInterval:null,loadedFileName:'',formatTab:'csv',parseError:''};
+
+function setState(p){Object.assign(state,p);render()}
+
+function startTimer(){
+  clearInterval(state.timerInterval);let t=TIME_LIMIT;
+  const iv=setInterval(()=>{
+    t--;
+    const el=document.getElementById('tv');
+    if(el){el.textContent=t;el.parentElement.className='timer'+(t<=8?' urgent':'')}
+    if(t<=0){clearInterval(iv);autoReveal()}
+  },1000);
+  setState({timerInterval:iv});
+}
+
+function autoReveal(){
+  if(state.revealed)return;
+  const answers=[...state.answers,{qIndex:state.qIndex,selected:null,correct:false}];
+  setState({revealed:true,answers});
+}
+
+function parseCSV(text){
+  const lines=text.trim().split('\n').filter(l=>l.trim());
+  const q=[];let s=0;
+  const fc=splitCSV(lines[0]).map(c=>c.toLowerCase());
+  if(fc[0].includes('question')||fc[1].includes('option')||fc[1].includes('a'))s=1;
+  for(let i=s;i<lines.length;i++){
+    const cols=splitCSV(lines[i]);
+    if(cols.length<6)continue;
+    const[qu,a,b,c,d,cr,...rest]=cols;
+    const co=parseInt(cr,10);
+    if(isNaN(co)||co<0||co>3)continue;
+    q.push({id:i,question:qu.trim(),options:[a.trim(),b.trim(),c.trim(),d.trim()],correct:co,explanation:rest.join(',').trim()||''});
+  }
+  return q;
+}
+
+function splitCSV(line){
+  const r=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"')inQ=!inQ;
+    else if(ch===','&&!inQ){r.push(cur);cur=''}
+    else cur+=ch;
+  }
+  r.push(cur);return r;
+}
+
+function parseTXT(text){
+  const lines=text.trim().split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#'));
+  const q=[];let s=0;
+  if(lines[0].toLowerCase().includes('question')&&lines[0].includes('|'))s=1;
+  for(let i=s;i<lines.length;i++){
+    const cols=lines[i].split('|').map(c=>c.trim());
+    if(cols.length<6)continue;
+    const[qu,a,b,c,d,cr,...rest]=cols;
+    const co=parseInt(cr,10);
+    if(isNaN(co)||co<0||co>3)continue;
+    q.push({id:i,question:qu,options:[a,b,c,d],correct:co,explanation:rest.join('|').trim()||''});
+  }
+  return q;
+}
+
+function handleFile(file){
+  if(!file)return;
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(!['csv','txt'].includes(ext)){setState({parseError:`Unsupported file type ".${ext}". Please upload a .csv or .txt file.`});return}
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    const text=e.target.result;let parsed=[];
+    try{parsed=ext==='csv'?parseCSV(text):parseTXT(text)}
+    catch(err){setState({parseError:'Could not parse the file. Check the format and try again.'});return}
+    if(parsed.length===0){setState({parseError:'No valid questions found. Make sure your file matches the required format.'});return}
+    QUESTIONS=parsed;
+    quizTitle=file.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+    quizDesc=`Loaded ${parsed.length} question${parsed.length!==1?'s':''} from ${file.name}`;
+    setState({screen:'intro',loadedFileName:file.name,parseError:''});
+  };
+  reader.onerror=()=>setState({parseError:'Could not read the file.'});
+  reader.readAsText(file);
+}
+
+function onFileInput(e){handleFile(e.target.files[0])}
+function onDrop(e){e.preventDefault();document.getElementById('uz')?.classList.remove('drag-over');handleFile(e.dataTransfer.files[0])}
+function onDragOver(e){e.preventDefault();document.getElementById('uz')?.classList.add('drag-over')}
+function onDragLeave(){document.getElementById('uz')?.classList.remove('drag-over')}
+
+function startQuiz(){setState({screen:'quiz',qIndex:0,selected:null,revealed:false,answers:[]});startTimer()}
+
+function selectOption(i){
+  if(state.revealed)return;
+  clearInterval(state.timerInterval);
+  const correct=i===QUESTIONS[state.qIndex].correct;
+  const answers=[...state.answers,{qIndex:state.qIndex,selected:i,correct}];
+  setState({selected:i,revealed:true,answers});
+}
+
+function next(){
+  const n=state.qIndex+1;
+  if(n>=QUESTIONS.length)setState({screen:'results',selected:null,revealed:false});
+  else{setState({qIndex:n,selected:null,revealed:false});startTimer()}
+}
+
+function restart(){clearInterval(state.timerInterval);setState({screen:'intro',qIndex:0,selected:null,revealed:false,answers:[],timerInterval:null})}
+function loadNew(){clearInterval(state.timerInterval);setState({screen:'upload',qIndex:0,selected:null,revealed:false,answers:[],timerInterval:null,parseError:''})}
+
+function renderUpload(){
+  const csv=`question,optionA,optionB,optionC,optionD,correct_index,explanation\nWhat is 2+2?,3,4,5,6,1,Two plus two equals four.\nCapital of France?,London,Berlin,Paris,Rome,2,Paris is the capital of France.`;
+  const txt=`# Lines starting with # are ignored\nquestion|optionA|optionB|optionC|optionD|correct_index|explanation\nWhat is 2+2?|3|4|5|6|1|Two plus two equals four.\nCapital of France?|London|Berlin|Paris|Rome|2|Paris is the capital.`;
+  const err=state.parseError?`<div class="err"><i class="ti ti-alert-circle"></i><span>${state.parseError}</span></div>`:'';
+  return`<div class="screen">
+<h1>Quiz App</h1>
+<p class="sub">Upload a <strong>.csv</strong> or <strong>.txt</strong> file to load your questions.</p>
+${err}
+<div class="upload-zone" id="uz" ondrop="onDrop(event)" ondragover="onDragOver(event)" ondragleave="onDragLeave()">
+  <input type="file" accept=".csv,.txt" onchange="onFileInput(event)"/>
+  <div class="upload-icon"><i class="ti ti-file-upload"></i></div>
+  <div class="upload-title">Click to upload or drag & drop</div>
+  <div class="upload-hint">Accepts .csv and .txt files</div>
+</div>
+<div class="fmt-section">
+  <div class="fmt-title">File format</div>
+  <div class="fmt-tabs">
+    <button class="tab-btn ${state.formatTab==='csv'?'active':''}" onclick="setState({formatTab:'csv'})">CSV</button>
+    <button class="tab-btn ${state.formatTab==='txt'?'active':''}" onclick="setState({formatTab:'txt'})">TXT (pipe-delimited)</button>
+  </div>
+  ${state.formatTab==='csv'
+    ?`<div class="code">${esc(csv)}</div><p style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.6;">Columns: <strong>question, optionA–D, correct_index, explanation</strong>. correct_index is 0-based (0=A … 3=D).</p>`
+    :`<div class="code">${esc(txt)}</div><p style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.6;">Fields separated by <strong>|</strong>. Lines starting with <strong>#</strong> are ignored.</p>`}
+</div></div>`;
+}
+
+function renderIntro(){
+  return`<div class="screen">
+<div class="glass intro-card">
+  <h1>${esc(quizTitle)}</h1>
+  <p class="sub" style="margin-bottom:1.25rem">${esc(quizDesc)}</p>
+  <div class="meta-row">
+    <span class="badge"><i class="ti ti-list-numbers"></i>${QUESTIONS.length} questions</span>
+    <span class="badge"><i class="ti ti-clock"></i>${TIME_LIMIT}s per question</span>
+    <span class="badge"><i class="ti ti-trophy"></i>Pass at ${PASSING}%</span>
+    <span class="badge"><i class="ti ti-file"></i>${esc(state.loadedFileName)}</span>
+  </div>
+</div>
+<div class="btn-row">
+  <button class="btn-p" onclick="startQuiz()"><i class="ti ti-player-play"></i>Start quiz</button>
+  <button class="btn-s" onclick="loadNew()"><i class="ti ti-file-upload"></i>Load different file</button>
+</div></div>`;
+}
+
+function renderQuiz(){
+  const q=QUESTIONS[state.qIndex];
+  const progress=(state.qIndex/QUESTIONS.length)*100;
+  const opts=q.options.map((opt,i)=>{
+    let cls='opt';
+    if(state.revealed){if(i===q.correct)cls+=' correct';else if(i===state.selected)cls+=' wrong'}
+    else if(i===state.selected)cls+=' selected';
+    return`<button class="${cls}" onclick="selectOption(${i})" ${state.revealed?'disabled':''}><span class="opt-letter">${LETTERS[i]}</span>${esc(opt)}</button>`;
+  }).join('');
+  const expl=state.revealed&&q.explanation?`<div class="expl"><strong>Explanation:</strong> ${esc(q.explanation)}</div>`:'';
+  const nxt=state.revealed?`<div class="q-foot"><button class="btn-p" onclick="next()">${state.qIndex+1<QUESTIONS.length?'Next question <i class="ti ti-arrow-right"></i>':'See results <i class="ti ti-chart-bar"></i>'}</button></div>`:'';
+  return`<div class="screen">
+<div class="prog-wrap"><div class="prog-fill" style="width:${progress}%"></div></div>
+<div class="q-hdr">
+  <span class="q-num">Question ${state.qIndex+1} of ${QUESTIONS.length}</span>
+  <span class="timer"><i class="ti ti-clock"></i><span id="tv">${TIME_LIMIT}</span>s</span>
+</div>
+<p class="q-text">${esc(q.question)}</p>
+<div class="opts">${opts}</div>
+${expl}${nxt}</div>`;
+}
+
+function renderResults(){
+  const total=QUESTIONS.length;
+  const correct=state.answers.filter(a=>a.correct).length;
+  const skipped=state.answers.filter(a=>a.selected===null).length;
+  const wrong=total-correct-skipped;
+  const pct=Math.round((correct/total)*100);
+  const passed=pct>=PASSING;
+  const items=state.answers.map(a=>{
+    const q=QUESTIONS[a.qIndex];
+    const ya=a.selected!==null?q.options[a.selected]:'No answer (timed out)';
+    return`<div class="review-item ${a.correct?'ok':'no'}">
+      <i class="ti ${a.correct?'ti-circle-check':'ti-circle-x'}"></i>
+      <div class="review-q">
+        <div>${esc(q.question)}</div>
+        ${!a.correct?`<div class="review-ans">Your answer: ${esc(ya)} · Correct: ${esc(q.options[q.correct])}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  return`<div class="screen">
+<h1>Quiz complete!</h1>
+<div class="glass score-card">
+  <div class="score-big">${pct}%</div>
+  <div class="score-lbl">Overall score — ${correct} of ${total} correct</div>
+  <div class="score-grid">
+    <div class="stat"><div class="stat-val">${correct}</div><div class="stat-key">Correct</div></div>
+    <div class="stat"><div class="stat-val">${wrong}</div><div class="stat-key">Wrong</div></div>
+    <div class="stat"><div class="stat-val">${skipped}</div><div class="stat-key">Skipped</div></div>
+  </div>
+</div>
+<div class="result-tag ${passed?'pass':'fail'}">
+  <i class="ti ${passed?'ti-trophy':'ti-mood-sad'}"></i>
+  ${passed?'Passed — great work!':`Not quite — need ${PASSING}% to pass`}
+</div>
+<div class="review-list">${items}</div>
+<div class="btn-row">
+  <button class="btn-p" onclick="restart()"><i class="ti ti-refresh"></i>Try again</button>
+  <button class="btn-s" onclick="loadNew()"><i class="ti ti-file-upload"></i>Load new file</button>
+</div></div>`;
+}
+
+function esc(s){
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function render(){
+  const root=document.getElementById('root');
+  if(state.screen==='upload')root.innerHTML=renderUpload();
+  else if(state.screen==='intro')root.innerHTML=renderIntro();
+  else if(state.screen==='quiz')root.innerHTML=renderQuiz();
+  else root.innerHTML=renderResults();
+}
+
+render();
+</script>
+</body>
+</html>
